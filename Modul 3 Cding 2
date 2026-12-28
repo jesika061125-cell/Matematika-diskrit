@@ -1,0 +1,138 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# ==========================================
+# 1. Graf Dasar (Visualisasi 1)
+# ==========================================
+G = nx.Graph()
+
+# Tambahkan edge dengan bobot (jalur terpendek pasti A -> B -> C -> D)
+G.add_edge("A", "B", weight=2)
+G.add_edge("B", "C", weight=3)
+G.add_edge("C", "D", weight=2)
+G.add_edge("A", "D", weight=10)
+
+nx.draw(
+    G,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=850
+)
+plt.title("Graf Dasar (1)")
+plt.axis("off")
+plt.show()
+
+# ==========================================
+# 2. Posisi Simpul & Bobot (Visualisasi 2)
+# ==========================================
+pos = nx.spring_layout(G, seed=21)
+
+nx.draw(
+    G,
+    pos,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=1000,
+    font_size=12
+)
+
+# Mengambil dan menampilkan bobot edge
+labels = nx.get_edge_attributes(G, "weight")
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels
+)
+
+plt.title("Graf Jaringan Berbobot (2)")
+plt.axis("off")
+plt.show()
+
+# ==========================================
+# 3. Komponen Graf Terpisah (Visualisasi 3)
+# ==========================================
+# Menggambar semua edge
+nx.draw_networkx_edges(
+    G,
+    pos,
+    edge_color="gray",
+    width=2
+)
+
+# Menggambar semua node
+nx.draw_networkx_nodes(
+    G,
+    pos,
+    node_color="lightblue",
+    node_size=1000
+)
+
+# Menampilkan label node
+nx.draw_networkx_labels(G, pos)
+
+# Menampilkan bobot edge
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels,
+    font_color="darkred"
+)
+
+plt.title("Visualisasi Komponen Graf (3)")
+plt.axis("off")
+plt.show()
+
+# ==========================================
+# 4. Jalur Terpendek (Visualisasi 4)
+# ==========================================
+sp = nx.shortest_path(
+    G,
+    source="A",
+    target="D",
+    weight="weight"
+)
+total = nx.shortest_path_length(
+    G,
+    source="A",
+    target="D",
+    weight="weight"
+)
+
+print("Shortest Path:", sp)
+print("Total Bobot:", total)
+
+# Daftar edge pada shortest path
+path_edges = list(zip(sp[:-1], sp[1:]))
+
+# Warna dan ketebalan edge
+edge_colors = [
+    "red" if (u, v) in path_edges or (v, u) in path_edges
+    else "lightgray"
+    for u, v in G.edges()
+]
+
+edge_widths = [
+    4 if (u, v) in path_edges or (v, u) in path_edges
+    else 1.5
+    for u, v in G.edges()
+]
+
+nx.draw(
+    G,
+    pos,
+    edge_color=edge_colors,
+    width=edge_widths,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=1000
+)
+
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels
+)
+
+plt.title("Shortest Path A ke D (4)")
+plt.axis("off")
+plt.show()
